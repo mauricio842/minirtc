@@ -26,6 +26,10 @@
 
 namespace minirtc {
 namespace {
+
+// TechBench: 0 is the fastest, lowest-quality setting. 50 is the balanced
+// point hardware encoders map to their middle target usage.
+constexpr UINT32 kTechBenchQualityVsSpeed = 50;
 using wmf::ComPtr;
 
 // One reader per transform. Encode waits for one notification at a time;
@@ -420,7 +424,7 @@ class WmfVideoEncoder::Impl {
     SetUint(api_.Get(), CODECAPI_AVEncMPVDefaultBPictureCount, 0);
     SetUint(api_.Get(), CODECAPI_AVEncMPVGOPSize, config_.key_frame_interval);
     HRESULT speed_hr =
-        SetUint(api_.Get(), CODECAPI_AVEncCommonQualityVsSpeed, 0);
+        SetUint(api_.Get(), CODECAPI_AVEncCommonQualityVsSpeed, kTechBenchQualityVsSpeed);
 
     // Offer the optional HRD setting before media-type negotiation, when an
     // MFT can still accept static options. Recheck after stream start rather
@@ -471,7 +475,7 @@ class WmfVideoEncoder::Impl {
       if (FAILED(hr)) return hr;
     }
     if (speed_hr != S_OK)
-      speed_hr = SetUint(api_.Get(), CODECAPI_AVEncCommonQualityVsSpeed, 0);
+      speed_hr = SetUint(api_.Get(), CODECAPI_AVEncCommonQualityVsSpeed, kTechBenchQualityVsSpeed);
     hr = SetUint(api_.Get(), CODECAPI_AVEncCommonMeanBitRate,
                  config_.init_bitrate);
     if (FAILED(hr)) return hr;

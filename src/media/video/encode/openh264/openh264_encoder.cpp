@@ -112,7 +112,7 @@ int OpenH264Encoder::InitEncoderParams(int width, int height) {
   encoder_params_.uiIntraPeriod = key_frame_interval_;
   encoder_params_.eSpsPpsIdStrategy = SPS_LISTING;
   encoder_params_.uiMaxNalSize = max_payload_size_;
-  encoder_params_.iMinQp = 18;
+  encoder_params_.iMinQp = 12;  // TechBench: sharper still screens
   encoder_params_.iMaxQp = 34;
   // Threading model: use auto.
   //  0: auto (dynamic imp. internal encoder)

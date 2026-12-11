@@ -86,7 +86,12 @@ int NvidiaVideoEncoder::InitBackend(const MediaCodecConfig& config,
   // quarter of the captured frames at encode-queue admission. Quality is traded
   // through bitrate and QP instead, which is the knob that matches the real
   // constraint, and screen content gains little from the slower tiers anyway.
-  preset_guid_ = NV_ENC_PRESET_P1_GUID;
+  // TechBench: P1 is the lowest-quality preset. Use P4 (balanced) up to
+  // 2560x1440, where it fits the 60 fps budget on current GPUs, and P2 for
+  // larger desktops so 4K keeps its frame rate.
+  preset_guid_ = static_cast<int64_t>(frame_width_) * frame_height_ <= 2560LL * 1440
+                     ? NV_ENC_PRESET_P4_GUID
+                     : NV_ENC_PRESET_P2_GUID;
   tuning_info_ = NV_ENC_TUNING_INFO::NV_ENC_TUNING_INFO_ULTRA_LOW_LATENCY;
 
   try {
@@ -185,9 +190,11 @@ int NvidiaVideoEncoder::InitBackend(const MediaCodecConfig& config,
         encoder_->GetCapabilityValue(codec_guid_, NV_ENC_CAPS_SUPPORT_TEMPORAL_AQ) != 0;
     encodeConfig.rcParams.enableMinQP = 1;
     encodeConfig.rcParams.enableMaxQP = 1;
-    encodeConfig.rcParams.minQP.qpIntra = 18;
-    encodeConfig.rcParams.minQP.qpInterP = 20;
-    encodeConfig.rcParams.minQP.qpInterB = 22;
+    // TechBench: a lower floor lets a still screen refine further (sharper
+    // text) when the link has spare bitrate. CBR still bounds the bitrate.
+    encodeConfig.rcParams.minQP.qpIntra = 12;
+    encodeConfig.rcParams.minQP.qpInterP = 14;
+    encodeConfig.rcParams.minQP.qpInterB = 16;
     encodeConfig.rcParams.maxQP.qpIntra = 35;
     encodeConfig.rcParams.maxQP.qpInterP = 37;
     encodeConfig.rcParams.maxQP.qpInterB = 40;
